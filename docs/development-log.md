@@ -6,6 +6,23 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-27: #136 step 2, `better-auth` 1.7.32
+
+**Status:** upgraded and checked locally on branch `chore/dependency-upgrade-136`. The PR is not open yet.
+
+### Done
+
+- Upgraded `better-auth` from 1.5.6 to 1.7.32. `zod` moved from 4.3.6 to 4.6.7 with it. No app code or schema change was needed.
+- Lint and the production build pass. In the full Vitest run, 7 tests in 5 files timed out under load; those files pass when rerun with fewer workers (90 of 90).
+- Tested login on the built app against a temporary in-memory database. Passwords and sessions created by 1.5.6 still work. Sign-up, sign-in, renaming and sign-out work. E2E has not run on this version.
+
+### Next
+
+1. `npm audit fix`, then the overrides, as separate commits; then open the PR
+2. #138 and #141
+
+---
+
 ## 2026-12-27: #136 step 1, `next` 16.5.3
 
 **Status:** #146 is merged (`2f2175c`). The `next` upgrade is checked locally and committed (`4f22ee7`) on branch `chore/dependency-upgrade-136`, not pushed yet. `better-auth` has not been started.
