@@ -4,6 +4,6 @@
 - [x] Helper, and use it in the setup files
 - [x] Read the demo password from the environment in `scripts/seed-demo.ts`
 - [x] Document the variables in `.env.example`
-- [ ] Provide the variables in CI (`ci.yml`, needs approval)
+- [x] Provide the variables in CI (`ci.yml`)
 - [ ] Review the existing test accounts before launch
 - [ ] E2E suite passes in CI
