@@ -16,7 +16,7 @@ env:
 
 jobs:
   lint-and-unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     env:
       # Required by prisma.config.ts when loading config (e.g. prisma generate); not used for connections.
       DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/postgres"
@@ -44,7 +44,7 @@ jobs:
         run: npm run test:run
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     needs: lint-and-unit
 
     env:
