@@ -6,6 +6,29 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-27: #136 step 3, `npm audit fix`
+
+**Status:** checked locally and committed on branch `chore/dependency-upgrade-136`. The PR is not open yet.
+
+### Done
+
+- Ran `npm audit fix` without `--force`. `npm audit` went from 38 findings to 6. The 4 high ones come from `mysql2` and `unzipper`. All direct dependencies stay on their current major version.
+- Moved `@prisma/client` and `@prisma/adapter-pg` to 7.10.1, because the audit fix updated only the Prisma CLI.
+- Limited the `effect` override to `^3.22.6`. The old `>=3.20.0` pulled in version 4.
+- Lint and the production build pass. Vitest: 1,536 passed, 1 skipped, with the export tests run separately. E2E has not run on this version.
+- Tested the built app against a temporary in-memory database: sign-up, sign-in, creating a property, room, tenant and expense, the dashboard and the expense XLSX export work.
+
+### Findings
+
+- The `effect` override is still needed: Prisma 7.10.1 pins 3.20.0, which has a high-severity advisory.
+
+### Next
+
+1. Overrides for `mysql2` and `unzipper`; then open the PR
+2. #138 and #141
+
+---
+
 ## 2026-12-27: #136 step 2, `better-auth` 1.7.32
 
 **Status:** checked locally, committed (`18fa038`) and pushed on branch `chore/dependency-upgrade-136`. The PR is not open yet.
