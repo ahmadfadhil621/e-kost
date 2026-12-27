@@ -8,7 +8,7 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ## 2026-12-27: #136 step 2, `better-auth` 1.7.32
 
-**Status:** upgraded and checked locally on branch `chore/dependency-upgrade-136`. The PR is not open yet.
+**Status:** checked locally, committed (`18fa038`) and pushed on branch `chore/dependency-upgrade-136`. The PR is not open yet.
 
 ### Done
 
