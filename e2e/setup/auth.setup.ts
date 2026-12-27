@@ -1,4 +1,5 @@
 import { test as setup, expect, type Page } from "@playwright/test";
+import { requireEnv } from "../helpers/dev-user";
 
 const authFile = "e2e/.auth/user.json";
 const authLogoutFile = "e2e/.auth/user-logout.json";
@@ -54,7 +55,7 @@ setup("authenticate", async ({ page, browser, baseURL }) => {
   await page.context().storageState({ path: authFile });
 
   // ── Step 2: Create demo user (needed for demo-login E2E tests) ───────────
-  const demoPassword = process.env.DEMO_PASSWORD ?? "Demo@395762@";
+  const demoPassword = requireEnv("DEMO_PASSWORD");
   const demoCtx = await browser.newContext();
   const demoPage = await demoCtx.newPage();
   try {

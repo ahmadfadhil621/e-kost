@@ -20,7 +20,6 @@ import { prisma } from "@/lib/prisma";
 import type { ActivityActionCode, ActivityEntityType } from "@/domain/schemas/activity-log";
 
 const DEMO_EMAIL = "demo@ekost.app";
-const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? "Demo@395762@";
 const DEMO_NAME = "Demo User";
 const PROPERTY_NAME = "Kost Bunga";
 
@@ -87,8 +86,13 @@ async function main() {
   // ── 2. Create or fetch demo user ─────────────────────────────────────────
   let demoUser = await prisma.user.findUnique({ where: { email: DEMO_EMAIL } });
   if (!demoUser) {
+    const password = process.env.DEMO_PASSWORD;
+    if (!password) {
+      console.error("DEMO_PASSWORD is not set. It is needed to create the demo user; see .env.example.");
+      process.exit(1);
+    }
     const res = await auth.api.signUpEmail({
-      body: { name: DEMO_NAME, email: DEMO_EMAIL, password: DEMO_PASSWORD },
+      body: { name: DEMO_NAME, email: DEMO_EMAIL, password },
     });
     if (!res?.user) {
       console.error("Failed to create demo user via Better Auth.");
@@ -285,7 +289,7 @@ async function main() {
   }
 
   console.log(`\n🎉 Demo seeding complete!`);
-  console.log(`   Login: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+  console.log(`   Login: ${DEMO_EMAIL} (password: DEMO_PASSWORD)`);
 }
 
 main()

@@ -100,7 +100,7 @@ Remove `settings.currency` section (user-level label/description/selector placeh
 ## Demo Seed
 
 `scripts/seed-demo.ts`:
-- Creates user `demo@ekost.app` / `Demo@395762@`
+- Creates user `demo@ekost.app` with the password from `DEMO_PASSWORD`
 - Creates property `"Kost Bunga"` with `currency: "EUR"`
 - Seeds 4 rooms (€450 single, €650 double, €800 ensuite, €500 single)
 - Seeds 5 tenants each assigned to a room

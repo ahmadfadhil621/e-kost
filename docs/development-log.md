@@ -6,6 +6,26 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-27: #138 E2E dev user setup
+
+**Status:** PR #151 is open from branch `chore/e2e-dev-user-setup-138`. The CI result was not in yet when this was written.
+
+### Done
+
+- The dev user setup reuses the existing property and creates one only if there is none. Two consecutive runs left exactly one.
+- The setup and `scripts/seed-demo.ts` read account passwords from the environment and stop with a clear message if one is missing. The variables are listed in `.env.example`.
+- `ci.yml` generates the account passwords on each run (approved).
+- Removed an unused test account.
+- Lint and Vitest pass (1,544 passed, 1 skipped). The setup and the 8 currency specs pass against a temporary in-memory database. The full E2E suite runs in CI.
+
+### Next
+
+1. Check CI on #151, then merge
+2. Finish the test account review; it needs access to the Vercel project
+3. #141
+
+---
+
 ## 2026-12-27: #136 merged and live
 
 **Status:** PR #149 merged into `main` (`80b4d5c`) and deployed to production. #136 is closed.
