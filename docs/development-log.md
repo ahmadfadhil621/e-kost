@@ -6,6 +6,29 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-27: #136 merged and live
+
+**Status:** PR #149 merged into `main` (`80b4d5c`) and deployed to production. #136 is closed.
+
+### Done
+
+- CI on the PR passed: lint, Vitest (1,536 passed, 1 skipped) and E2E (555 passed, 6 skipped).
+- Checked the live site: the login and register pages load, signed-out visitors are sent to login, and a sign-in with a made-up account is rejected normally. A real sign-in was not tested.
+- Turned on Dependabot alerts and security fixes. The monthly health check workflow is active.
+
+### Findings
+
+- Dependabot reports three open alerts: `unzipper` (high), `uuid` (moderate) and `esbuild` (low). All three are already accepted in `security-decisions.md`.
+- Dependabot opened #150 to update `esbuild` and `tsx`. If it is merged, remove the `esbuild` entry from `security-decisions.md`.
+
+### Next
+
+1. Sign in once on the live site with a real account
+2. Review #150
+3. #138 and #141
+
+---
+
 ## 2026-12-27: #136 step 4, `mysql2` override
 
 **Status:** checked locally, committed and pushed on branch `chore/dependency-upgrade-136`. The PR is not open yet; E2E runs in CI once it is.
