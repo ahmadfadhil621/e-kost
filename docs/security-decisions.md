@@ -46,3 +46,45 @@ Conscious decisions made when reviewing `npm audit` findings. Each entry records
 The blocker chain: `eslint-config-next` bundles `eslint-plugin-react@^7.37.x` → that plugin's peerDeps cap at ESLint 9 → no 7.x release supports ESLint 10 → `eslint-plugin-react@8.x` is still in RC.
 
 **Revisit when:** Either `eslint-plugin-react@8.x` goes stable and `eslint-config-next` adopts it, or `eslint-config-next` updates to declare `eslint: '>=10'` as a valid peer.
+
+---
+
+## unzipper Zip Slip via exceljs (GHSA-2756-j7rr-9464)
+
+**Severity:** High (also reported for the parent, `exceljs`)  
+**Affected path:** `node_modules/unzipper` 0.10.14, required by `exceljs@4.4.0`  
+**Reviewed:** 2026-12-27 (issue #136)
+
+**Decision:** Accept for now. Do not override `unzipper`.
+
+**Rationale:** The flaw is in extracting a malicious ZIP file to disk. The app only writes XLSX files; it never opens ZIP or XLSX files from users. `exceljs` uses `unzipper` only in its streaming reader, which the app does not call. An override to the patched 0.12.5 was tried and reverted: the production build fails with `Can't resolve '@aws-sdk/client-s3'`. `npm audit fix --force` would downgrade `exceljs` to 1.7.0.
+
+**Revisit when:** `exceljs` ships a release with a patched `unzipper`, or before adding any feature that reads uploaded XLSX or ZIP files.
+
+---
+
+## uuid missing buffer bounds check via exceljs (GHSA-w5hq-g745-h8pq)
+
+**Severity:** Moderate  
+**Affected path:** `node_modules/uuid`, required by `exceljs@4.4.0`  
+**Reviewed:** 2026-12-27 (issue #136)
+
+**Decision:** Accept for now.
+
+**Rationale:** The flaw affects v3, v5 and v6 IDs when a buffer is passed in. `exceljs` only calls v4, without a buffer.
+
+**Revisit when:** `exceljs` ships a release with a patched `uuid`.
+
+---
+
+## esbuild file read on Windows (GHSA-g7r4-m6w7-qqqr)
+
+**Severity:** Low  
+**Affected path:** `node_modules/esbuild` 0.27.4, required by `tsx`  
+**Reviewed:** 2026-12-27 (issue #136)
+
+**Decision:** Accept for now.
+
+**Rationale:** The flaw needs esbuild's development server running on Windows. This project uses esbuild only through `tsx`, to run local scripts, and never starts that server.
+
+**Revisit when:** `tsx` allows a patched `esbuild`.
