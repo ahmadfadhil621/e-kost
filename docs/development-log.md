@@ -8,7 +8,7 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ## 2026-12-27: #136 step 1, `next` 16.5.3
 
-**Status:** #146 is merged (`2f2175c`). The `next` upgrade is done and checked locally on branch `chore/dependency-upgrade-136`, but not committed yet. `better-auth` has not been started.
+**Status:** #146 is merged (`2f2175c`). The `next` upgrade is checked locally and committed (`4f22ee7`) on branch `chore/dependency-upgrade-136`, not pushed yet. `better-auth` has not been started.
 
 ### Done
 
@@ -23,9 +23,8 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ### Next
 
-1. Commit the `next` upgrade: `package.json`, `package-lock.json`, `next.config.mjs`, `tsconfig.build.json`
-2. Upgrade `better-auth`, then `npm audit fix`, then the overrides, as separate commits; then open the PR
-3. #138 and #141
+1. Upgrade `better-auth`, then `npm audit fix`, then the overrides, as separate commits; then open the PR
+2. #138 and #141
 
 ---
 
