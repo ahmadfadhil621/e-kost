@@ -1,0 +1,122 @@
+# Development Log
+
+Short record of what happened, what was decided, and what comes next. Newest entry first.
+
+This repo is public: do not include credentials, personal data, or details of unfixed security problems.
+
+---
+
+## 2026-12-27: #136 step 1, `next` 16.5.3
+
+**Status:** #146 is merged (`2f2175c`). The `next` upgrade is done and checked locally on branch `chore/dependency-upgrade-136`, but not committed yet. `better-auth` has not been started.
+
+### Done
+
+- Upgraded `next` from 16.2.4 to 16.5.3.
+- Added `tsconfig.build.json` and pointed `next.config.mjs` at it, because the first build on the new version failed.
+- Lint is clean and the production build passes. Signed out, the built app serves the login and register pages and redirects protected pages. E2E has not run on this version; it runs in CI once there is a PR.
+- Six export tests failed in the full Vitest run, with lint and the build running at the same time. Their four files pass when run alone (82 of 82).
+
+### Findings
+
+- Next 16.5 type-checks every file in the tsconfig, including tests. Test and spec files already contain 353 type errors; app code has none. The new config leaves out only `*.test.*` and `*.spec.*` files, as Next did before.
+
+### Next
+
+1. Commit the `next` upgrade: `package.json`, `package-lock.json`, `next.config.mjs`, `tsconfig.build.json`
+2. Upgrade `better-auth`, then `npm audit fix`, then the overrides, as separate commits; then open the PR
+3. #138 and #141
+
+---
+
+## 2026-12-27: CI repair, PR #146
+
+**Status:** #146 is merged. E2E: 555 passed, 0 failed, 6 skipped.
+
+### Done
+
+- Merged #130 and #132. CI on `main` is red, but not because of them: `ubuntu-latest` moved to Ubuntu 26.04, which Playwright 1.58.2 does not support, so no E2E tests ran.
+- Opened #146: pins both `ci.yml` jobs to `ubuntu-26.04` and upgrades Playwright to 1.66.1. The browser installs and E2E runs again.
+- Created #147: extend the monthly health check (Ubuntu runner, Playwright, Node end of support, overrides). Deferred until after go-live.
+- Fixed the 33 E2E failures (commit `1347b4c`): language saves go out one at a time and can finish if the page closes; `change-language.spec.ts` sets the shared account back to English after each test. Lint is clean and Vitest passes (1,536 passed, 1 skipped).
+- Created #148: make stuck E2E actions fail after 15 seconds. Deferred until after go-live.
+
+### Findings
+
+- The 33 failures share one cause: the shared E2E account was saved as Indonesian on the server, while the tests look for English labels. The failure traces confirm the saved value.
+- `change-language.spec.ts` switches that account to Indonesian. Only its last test switches back, and it does not wait for the save. Whether that save was cut off or arrived out of order is not known.
+- `LanguageSelector.tsx` had the same weakness for real users: a quick page close or double switch could store the wrong language. A second save still waiting its turn can still be lost if the page closes.
+- The 81-minute E2E step came from the failures, not the suite size. Stuck clicks waited for the 90-second test limit, twice per test. The green run took 6.4 minutes, and all of CI took 11.
+
+### Decisions
+
+- Go-live comes first; E2E speed work waits.
+- Do not split E2E across several runners while the suite takes about 6 minutes.
+
+### Next
+
+1. Approve and merge #146
+2. Start #136 from the updated `main`, then #138 and #141
+3. User: #137 (database checklist, in Supabase), #139 (production settings, in Vercel), #140 (Supabase plan and backups)
+4. Move off Node 22 before its support ends on 2027-04-30
+
+---
+
+## 2026-12-27: #136 dependency upgrade, scoped and approved
+
+**Status:** plan approved. No dependency has been upgraded yet.
+
+### Done
+
+- Tried the upgrade on a scratch copy of the lockfile. It works within current major versions, and `better-auth` 1.7 should need no schema change (from reading its code, not yet run).
+- Baseline: lint clean, all Vitest tests pass. Three 10,000-row export tests time out if the machine is overloaded; they pass when run on their own.
+- Merged #129. #130 and #132 are still open: the `gh` login lacks the `workflow` scope needed to merge them.
+
+### Decisions
+
+- Work on a branch and open a PR. E2E runs in CI only, using the existing tests. No feature spec folder.
+- Update only what `npm audit --omit=dev` flags, within current majors. Prisma 8, ESLint 10, TypeScript 7 and Vitest 5 are out of scope.
+- Use `overrides` for transitive packages the normal upgrade does not fix. If one breaks something, drop it and record it in `docs/security-decisions.md`.
+
+### Next
+
+1. Merge #130 and #132 after `gh auth refresh -h github.com -s workflow`
+2. Branch from the updated `main`; upgrade `next`, then `better-auth`, then the rest, as separate commits
+3. After the upgrade is merged: enable Dependabot alerts and security fixes, and the monthly health check
+
+---
+
+## 2026-12-27: Project check-in and pilot planning
+
+**Goal:** open the live app to a small group of pilot landlords. Tracked in #145.
+
+### Status
+
+- Last feature work was on 2026-05-12 (finance XLSX exports, cashflow colors). `main` matches production.
+- Vitest: 1,533 passed, 1 skipped. Lint clean. The E2E suite was not run.
+- README phases 0–8 are complete. Many `specs/*/tasks.md` checklists were never ticked, so they do not show real progress.
+
+### Done
+
+- Restored the paused Supabase project. The live app can reach its database again; login was not tested.
+- Deleted 172 empty properties left behind by local E2E runs. Demo and dev data were kept.
+- Created issues #136–#145.
+
+### Decisions
+
+- No separate E2E database for now, because the database holds only demo and dev data. Fix the setup so it reuses its property (#138).
+- Move local E2E runs to a local Postgres before real user data is stored.
+- Recommended pilot size: 2–3 landlords, who keep their existing records in parallel for the first month.
+
+### Next
+
+1. #136: upgrade dependencies, starting with `next` and `better-auth`
+2. #137–#141: remaining work before inviting anyone
+3. #142–#144: early in the pilot
+
+### Open questions
+
+- Supabase Pro, or the free tier with a keep-alive query and manual exports? (#140)
+- How should staff be invited? Invites only support the owner role today. (#141)
+- Which email provider should password resets use? (#142)
+- Can #28 (XLSX export) be closed?
