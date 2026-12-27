@@ -8,7 +8,7 @@
 import { test, expect } from "@playwright/test";
 import { stableFill } from "../helpers/forms";
 
-// Uses dev-user auth state — dev@e2e.test is in DEV_EMAILS
+// Uses dev-user auth state — E2E_DEV_EMAIL must be in DEV_EMAILS if that is set
 test.use({ storageState: "e2e/.auth/dev-user.json" });
 
 test.describe("dev adds currency", () => {
