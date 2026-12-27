@@ -6,6 +6,24 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-27: #138 E2E dev user setup
+
+**Status:** checked locally and committed (`3c5534e`) on branch `chore/e2e-dev-user-setup-138`, not pushed yet. E2E fails in CI until `ci.yml` provides the new variables.
+
+### Done
+
+- The dev user setup reuses the existing property and creates one only if there is none. Two consecutive runs left exactly one.
+- The setup and `scripts/seed-demo.ts` read account passwords from the environment and stop with a clear message if one is missing. The variables are listed in `.env.example`.
+- Lint and Vitest pass (1,544 passed, 1 skipped). The setup and the 8 currency specs pass against a temporary in-memory database. The full E2E suite runs in CI.
+
+### Next
+
+1. Update `ci.yml` (needs approval): remove the fixed `DEMO_PASSWORD`, set `E2E_DEV_EMAIL`, and generate both passwords on each run. Then push and open the PR
+2. Review the existing test accounts
+3. #141
+
+---
+
 ## 2026-12-27: #136 merged and live
 
 **Status:** PR #149 merged into `main` (`80b4d5c`) and deployed to production. #136 is closed.
