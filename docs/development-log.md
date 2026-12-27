@@ -6,6 +6,29 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-27: #136 step 4, `mysql2` override
+
+**Status:** checked locally, committed and pushed on branch `chore/dependency-upgrade-136`. The PR is not open yet; E2E runs in CI once it is.
+
+### Done
+
+- Added an override for `mysql2` (`^3.27.0`). The Prisma CLI pins an older version with a high-severity advisory.
+- Tried the same for `unzipper` 0.12.5 and dropped it: the production build fails because `@aws-sdk/client-s3` is not installed.
+- `npm audit` is down to 4 findings: `unzipper` and its parent `exceljs` (high), `uuid` (moderate) and `esbuild` (low). All are recorded in `security-decisions.md`.
+- Lint, the production build and Vitest pass (1,536 passed, 1 skipped). The built app passes the same check against a temporary database as in step 3.
+
+### Findings
+
+- One Vitest run printed `target.removeEventListener is not a function` while every test passed. It did not come back in three more runs. The likely source is `better-auth` 1.7 cleaning up after a test page has closed; this is not confirmed.
+
+### Next
+
+1. Open the PR and let CI run E2E
+2. After the merge: enable Dependabot alerts and security fixes, and the monthly health check
+3. #138 and #141
+
+---
+
 ## 2026-12-27: #136 step 3, `npm audit fix`
 
 **Status:** checked locally and committed on branch `chore/dependency-upgrade-136`. The PR is not open yet.
