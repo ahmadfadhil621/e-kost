@@ -8,6 +8,25 @@ type LanguageSelectorProps = {
   availableLocales: string[];
 };
 
+// Shared across mounts so saves stay in order even if the user leaves and returns.
+let lastSave: Promise<unknown> = Promise.resolve();
+
+function saveLanguage(language: string) {
+  lastSave = lastSave
+    .then(() =>
+      fetch("/api/user/language", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language }),
+        // Lets a save that is already being sent finish if the page closes.
+        keepalive: true,
+      })
+    )
+    .catch(() => {
+      // silent fail — localStorage remains as fallback
+    });
+}
+
 export function LanguageSelector({ availableLocales }: LanguageSelectorProps) {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
@@ -18,13 +37,7 @@ export function LanguageSelector({ availableLocales }: LanguageSelectorProps) {
       localStorage.setItem(LANGUAGE_KEY, localeCode);
     }
     if (user) {
-      fetch("/api/user/language", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: localeCode }),
-      }).catch(() => {
-        // silent fail — localStorage remains as fallback
-      });
+      saveLanguage(localeCode);
     }
   };
 

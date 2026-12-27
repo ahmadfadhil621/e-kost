@@ -4,11 +4,14 @@
 // REQ 4.1 -> it('calls i18n.changeLanguage and persists to localStorage when language is selected')
 // REQ 5.1 -> it('does not call PATCH API when user is unauthenticated')
 // REQ 5.3 -> it('updates UI immediately without waiting for API response')
+// REQ 4.1 -> it('sends language saves one at a time so the last choice wins')
+// REQ 4.1 -> it('still sends the next save when the previous one fails')
+// REQ 4.1 -> it('marks the save as keepalive so it can finish if the page closes')
 // PROP 1  -> (E2E: language-persistence.spec.ts)
 // PROP 2  -> it('does not call PATCH API when user is unauthenticated')
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LanguageSelector } from "./LanguageSelector";
 
@@ -127,6 +130,42 @@ describe("LanguageSelector", () => {
       );
     });
 
+    it("marks the save as keepalive so it can finish if the page closes", async () => {
+      vi.mocked(useAuth).mockReturnValue(authenticatedReturn);
+      const user = userEvent.setup();
+      render(<LanguageSelector availableLocales={["en", "id"]} />);
+
+      await user.click(screen.getByRole("button", { name: /indonesian|bahasa|id/i }));
+
+      expect(mockFetch).toHaveBeenCalledWith(
+        "/api/user/language",
+        expect.objectContaining({ keepalive: true })
+      );
+    });
+
+    it("sends language saves one at a time so the last choice wins", async () => {
+      vi.mocked(useAuth).mockReturnValue(authenticatedReturn);
+      let finishFirstSave: (value: unknown) => void = () => {};
+      mockFetch.mockImplementationOnce(
+        () => new Promise((resolve) => { finishFirstSave = resolve; })
+      );
+      const user = userEvent.setup();
+      render(<LanguageSelector availableLocales={["en", "id"]} />);
+
+      await user.click(screen.getByRole("button", { name: /locale\.id/i }));
+      await user.click(screen.getByRole("button", { name: /locale\.en/i }));
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      finishFirstSave({ ok: true, json: async () => ({}) });
+
+      await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
+      expect(mockFetch.mock.calls.map(([, init]) => JSON.parse(init.body))).toEqual([
+        { language: "id" },
+        { language: "en" },
+      ]);
+    });
+
     it("does not call PATCH API when user is unauthenticated", async () => {
       vi.mocked(useAuth).mockReturnValue(unauthenticatedReturn);
       const user = userEvent.setup();
@@ -139,6 +178,19 @@ describe("LanguageSelector", () => {
   });
 
   describe("bad cases", () => {
+    it("still sends the next save when the previous one fails", async () => {
+      vi.mocked(useAuth).mockReturnValue(authenticatedReturn);
+      mockFetch.mockRejectedValueOnce(new Error("Network error"));
+      const user = userEvent.setup();
+      render(<LanguageSelector availableLocales={["en", "id"]} />);
+
+      await user.click(screen.getByRole("button", { name: /locale\.id/i }));
+      await user.click(screen.getByRole("button", { name: /locale\.en/i }));
+
+      await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
+      expect(JSON.parse(mockFetch.mock.calls[1][1].body)).toEqual({ language: "en" });
+    });
+
     it("renders without crashing when availableLocales is empty", () => {
       const { container } = render(<LanguageSelector availableLocales={[]} />);
       expect(container).toBeInTheDocument();
