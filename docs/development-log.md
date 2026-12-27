@@ -6,6 +6,24 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-27: #138 merged and live
+
+**Status:** PR #151 merged into `main` (`b1b9671`) and deployed to production. #138 is done.
+
+### Done
+
+- CI on the PR passed: lint, Vitest and E2E (555 passed, 6 skipped).
+- Finished the test account review.
+
+### Next
+
+1. Click the demo login button once on the live site; it was not tested, because it resets the demo data
+2. Before running E2E locally, add `DEMO_PASSWORD`, `E2E_DEV_EMAIL` and `E2E_DEV_PASSWORD` to `.env`, and the dev email to `DEV_EMAILS`
+3. Review #150
+4. #141
+
+---
+
 ## 2026-12-27: #138 E2E dev user setup
 
 **Status:** PR #151 is open from branch `chore/e2e-dev-user-setup-138`. The CI result was not in yet when this was written.
