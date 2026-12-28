@@ -6,6 +6,31 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-28: #137 applied, #141 CI failing
+
+**Status:** the #137 database change is live. Its script and README note are on `chore/supabase-rls-137`, no PR yet. #141 (PR #152) is not ready to merge.
+
+### Done
+
+- Added `scripts/enable-rls.sql`, tested it on a throwaway local Postgres, and the owner ran it in Supabase.
+- Verified afterwards: all 17 tables are covered, and the live site can still query the database. Logged-in pages were not tested.
+- README checklist item ticked, with a note to run the script again for new tables.
+
+### Findings
+
+- CI on PR #152 failed twice in the Vitest job with `target.removeEventListener is not a function`. All tests that ran passed (1,568), but E2E was skipped both times.
+- The error comes from Better Auth's session store, which cleans up about a second after unmount. If the test file has finished, jsdom is already gone. It was reported in a different page test each time (rooms, then tenants).
+- Why it fails on this branch and not in recent `main` runs is not known. It has not been reproduced locally.
+
+### Next
+
+1. Open a property on the live site while logged in and check that rooms and tenants load
+2. Open and merge the PR for #137, then close the issue
+3. PR #152: reproduce the error, fix it in `src/test/setup.ts` without changing assertions, then get E2E to run. Expect a small conflict in this file
+4. Decide on #143 before pilot users join
+
+---
+
 ## 2026-12-28: #150 merged and live
 
 **Status:** Dependabot PR #150 merged into `main` (`e0dc421`) and deployed to production.

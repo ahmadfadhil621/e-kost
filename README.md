@@ -148,7 +148,7 @@ All of the above include full stack (domain, services, API, UI), i18n (en + id),
 
 Before deploying to production, address these items:
 
-- [ ] **Supabase RLS** — Enable Row Level Security on all tables and add a "deny all" policy (since the app uses Prisma, not the Supabase REST API), or disable the PostgREST API entirely in Supabase dashboard (Project Settings → API)
+- [x] **Supabase RLS** — Run [`scripts/enable-rls.sql`](scripts/enable-rls.sql) in the Supabase SQL Editor. It enables Row Level Security with a "deny all" policy on every table and removes the API roles' access (the app uses Prisma, not the Supabase REST API). **Repeat this whenever a table is added**; new tables do not get RLS automatically.
 - [ ] **Environment variables** — Ensure `BETTER_AUTH_SECRET` is a unique, securely generated value (not the development one)
 - [ ] **HTTPS** — Verify all traffic is served over HTTPS (Vercel handles this by default)
 
