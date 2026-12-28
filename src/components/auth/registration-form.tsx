@@ -67,16 +67,17 @@ export function RegistrationForm({ token }: Props) {
   const onSubmit = async (data: RegistrationInput) => {
     setServerError(null);
     try {
-      const user = await signUp(data.email, data.password, data.name);
-      if (token && user?.id) {
-        await fetch("/api/invites/redeem", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token, userId: user.id }),
-        });
-      }
+      await signUp(data.email, data.password, data.name, token ?? undefined);
       window.location.href = "/";
     } catch (error: unknown) {
+      const code =
+        error && typeof error === "object" && "code" in error ? error.code : undefined;
+      if (code === "INVITE_INVALID" || code === "INVITE_REQUIRED") {
+        setServerError(
+          t(code === "INVITE_INVALID" ? "auth.register.inviteInvalid" : "auth.register.inviteRequired")
+        );
+        return;
+      }
       const message =
         error && typeof error === "object" && "message" in error
           ? (error as { message: string }).message

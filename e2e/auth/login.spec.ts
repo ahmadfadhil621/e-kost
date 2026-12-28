@@ -8,21 +8,20 @@
 
 import { test, expect } from "@playwright/test";
 import { stableFill } from "../helpers/forms";
+import { signUpWithInvite } from "../helpers/sign-up";
 
 const TEST_USER_NAME = "Login Test User";
 const TEST_USER_PASSWORD = "LoginPass123!";
 
 let testUserEmail: string;
 
-test.beforeAll(async ({ request }) => {
+test.beforeAll(async ({ baseURL }) => {
   testUserEmail = `login-${Date.now()}@test.com`;
 
-  await request.post("/api/auth/sign-up/email", {
-    data: {
-      name: TEST_USER_NAME,
-      email: testUserEmail,
-      password: TEST_USER_PASSWORD,
-    },
+  await signUpWithInvite(baseURL, {
+    name: TEST_USER_NAME,
+    email: testUserEmail,
+    password: TEST_USER_PASSWORD,
   });
 });
 

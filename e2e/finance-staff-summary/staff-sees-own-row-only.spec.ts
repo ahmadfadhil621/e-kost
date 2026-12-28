@@ -12,6 +12,7 @@ import {
   type Page,
   type BrowserContext,
 } from "@playwright/test";
+import { signUpWithInvite } from "../helpers/sign-up";
 
 test.use({ storageState: "e2e/.auth/user-with-property.json" });
 
@@ -29,16 +30,7 @@ async function registerStaffUser(
   password: string,
   name: string
 ): Promise<void> {
-  const res = await fetch(`${baseURL}/api/auth/sign-up/email`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", origin: baseURL },
-    body: JSON.stringify({ name, email, password }),
-  });
-  if (!res.ok) {
-    throw new Error(
-      `Staff registration failed: ${res.status} ${await res.text()}`
-    );
-  }
+  await signUpWithInvite(baseURL, { name, email, password });
 }
 
 async function addStaffViaUI(

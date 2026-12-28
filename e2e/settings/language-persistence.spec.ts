@@ -6,6 +6,7 @@
 
 import { test, expect } from "@playwright/test";
 import { stableFill } from "../helpers/forms";
+import { signUpWithInvite } from "../helpers/sign-up";
 
 // These tests manage their own login flow — clear any inherited auth state
 // so page.goto("/login") is not redirected away by an active session.
@@ -16,22 +17,14 @@ const TEST_USER_PASSWORD = "LangTest123!";
 
 let testUserEmail: string;
 
-test.beforeAll(async ({ request, baseURL }) => {
+test.beforeAll(async ({ baseURL }) => {
   testUserEmail = `lang-persist-${Date.now()}@test.com`;
-  const origin = baseURL ?? "http://localhost:3000";
 
-  const res = await request.post("/api/auth/sign-up/email", {
-    headers: { origin },
-    data: {
-      name: TEST_USER_NAME,
-      email: testUserEmail,
-      password: TEST_USER_PASSWORD,
-    },
+  await signUpWithInvite(baseURL, {
+    name: TEST_USER_NAME,
+    email: testUserEmail,
+    password: TEST_USER_PASSWORD,
   });
-
-  if (!res.ok()) {
-    throw new Error(`Failed to create test user: ${await res.text()}`);
-  }
 });
 
 async function loginAs(page: Parameters<typeof stableFill>[0], email: string, password: string) {

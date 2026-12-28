@@ -17,12 +17,10 @@ export function useAuth() {
       const { error } = await authClient.signIn.email({ email, password });
       if (error) {throw error;}
     },
-    signUp: async (email: string, password: string, name: string) => {
-      const { data, error } = await authClient.signUp.email({
-        email,
-        password,
-        name,
-      });
+    signUp: async (email: string, password: string, name: string, inviteToken?: string) => {
+      // Not a user field: the server reads it to check the invite (invite-sign-up-gate.ts).
+      const input = { email, password, name, inviteToken };
+      const { data, error } = await authClient.signUp.email(input);
       if (error) {throw error;}
       return data?.user ?? null;
     },

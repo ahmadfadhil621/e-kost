@@ -16,6 +16,7 @@ function createMockRepo(overrides: Partial<IInviteRepository> = {}): IInviteRepo
     findByToken: vi.fn(),
     findByCreator: vi.fn(),
     markAsUsed: vi.fn(),
+    markAsUnused: vi.fn(),
     delete: vi.fn(),
     ...overrides,
   };

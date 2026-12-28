@@ -130,6 +130,23 @@ describe("useAuth", () => {
       });
     });
 
+    it("passes the invite token to the server on signUp", async () => {
+      const { authClient } = await getMock();
+      (authClient.signUp.email as ReturnType<typeof vi.fn>).mockResolvedValue({ error: null });
+
+      const { result } = renderHook(() => useAuth());
+      await act(async () => {
+        await result.current.signUp("john@example.com", "password123", "John Doe", "invite-token");
+      });
+
+      expect(authClient.signUp.email).toHaveBeenCalledWith({
+        email: "john@example.com",
+        password: "password123",
+        name: "John Doe",
+        inviteToken: "invite-token",
+      });
+    });
+
     it("calls authClient.signOut on signOut", async () => {
       const mock = await getMock();
       const { authClient } = mock;

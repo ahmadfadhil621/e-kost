@@ -23,6 +23,13 @@ export class InviteAlreadyUsedError extends Error {
   }
 }
 
+export class InviteEmailMismatchError extends Error {
+  constructor(message = "Invite is for a different email") {
+    super(message);
+    this.name = "InviteEmailMismatchError";
+  }
+}
+
 export class ForbiddenError extends Error {
   constructor(message = "Access denied") {
     super(message);
@@ -54,10 +61,21 @@ export class InviteService {
     return invite;
   }
 
-  async redeemToken(token: string): Promise<InviteToken> {
+  async validateForEmail(token: string, email: string): Promise<InviteToken> {
     const invite = await this.validateToken(token);
-    await this.repo.markAsUsed(invite.id);
+    if (invite.email.toLowerCase() !== email.toLowerCase()) {throw new InviteEmailMismatchError();}
     return invite;
+  }
+
+  async redeemToken(token: string, email: string): Promise<InviteToken> {
+    const invite = await this.validateForEmail(token, email);
+    const claimed = await this.repo.markAsUsed(invite.id);
+    if (!claimed) {throw new InviteAlreadyUsedError();}
+    return invite;
+  }
+
+  async releaseInvite(inviteId: string): Promise<void> {
+    await this.repo.markAsUnused(inviteId);
   }
 
   async listInvites(ownerId: string): Promise<InviteToken[]> {

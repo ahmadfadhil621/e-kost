@@ -12,6 +12,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { test, expect } from "@playwright/test";
 import { stableFill } from "../helpers/forms";
+import { signUpWithInvite } from "../helpers/sign-up";
 
 test.use({ storageState: "e2e/.auth/user-with-property.json" });
 
@@ -21,23 +22,13 @@ function getPropertyId(): string {
   return data.propertyId;
 }
 
-/** Registers a new user via the auth API so the user exists in the DB. Uses plain fetch to avoid sending the test's auth cookies. */
+/** Registers a new user via the auth API so the user exists in the DB. */
 async function registerStaffUserViaApi(
   staffEmail: string,
   password: string,
   name: string
 ): Promise<void> {
-  const res = await fetch("http://localhost:3000/api/auth/sign-up/email", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Origin": "http://localhost:3000",
-    },
-    body: JSON.stringify({ name, email: staffEmail, password }),
-  });
-  if (!res.ok) {
-    throw new Error(`Staff registration failed: ${res.status}`);
-  }
+  await signUpWithInvite("http://localhost:3000", { name, email: staffEmail, password });
 }
 
 test.describe("invite and remove staff", () => {

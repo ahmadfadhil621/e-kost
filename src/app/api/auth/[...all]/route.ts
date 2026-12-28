@@ -1,4 +1,10 @@
-import { auth } from "@/lib/auth";
+import { auth, inviteSignUpGate } from "@/lib/auth";
 import { toNextJsHandler } from "better-auth/next-js";
 
-export const { GET, POST } = toNextJsHandler(auth);
+const handlers = toNextJsHandler(auth);
+
+export const { GET } = handlers;
+
+export function POST(request: Request) {
+  return inviteSignUpGate.releaseInviteOnFailure(() => handlers.POST(request));
+}

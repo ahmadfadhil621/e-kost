@@ -17,7 +17,7 @@
 ## Layer 4: API
 - [x] `src/app/api/invites/route.ts` (POST, GET)
 - [x] `src/app/api/invites/validate/route.ts` (GET)
-- [x] `src/app/api/invites/redeem/route.ts` (POST)
+- [x] `src/app/api/invites/redeem/route.ts` (POST) — removed in #141
 - [x] `src/app/api/invites/[id]/route.ts` (DELETE)
 
 ## Layer 5: UI
@@ -32,6 +32,12 @@
 ## Layer 7: Scripts
 - [x] Create `scripts/seed-owner.ts`
 - [x] Add `db:seed-owner` to `package.json`
+
+## Server-side enforcement (#141)
+- [x] Redeem only for the invited email, once, with release on failure
+- [x] `src/lib/invite-sign-up-gate.ts` and `src/lib/auth.ts`
+- [x] Send the invite token with sign-up; remove the redeem route
+- [x] Register E2E accounts with real invites
 
 ## TODO (post schema migration)
 - [ ] Add InviteToken model to prisma/schema.prisma

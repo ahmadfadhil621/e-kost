@@ -10,6 +10,8 @@ export interface IInviteRepository {
   }): Promise<InviteToken>;
   findByToken(token: string): Promise<InviteToken | null>;
   findByCreator(createdBy: string): Promise<InviteToken[]>;
-  markAsUsed(id: string): Promise<void>;
+  /** Marks an unused, unexpired invite as used. Returns false if it no longer is one. */
+  markAsUsed(id: string): Promise<boolean>;
+  markAsUnused(id: string): Promise<void>;
   delete(id: string): Promise<void>;
 }

@@ -106,7 +106,8 @@ describe("RegistrationForm", () => {
         expect(mockSignUp).toHaveBeenCalledWith(
           MOCK_INVITE.email,
           "password123",
-          "John Doe"
+          "John Doe",
+          MOCK_TOKEN
         );
       });
 
@@ -212,6 +213,19 @@ describe("RegistrationForm", () => {
       });
     });
 
+    it("shows the translated invite message when the server rejects the invite", async () => {
+      mockSignUp.mockRejectedValue({ code: "INVITE_INVALID", message: "server text" });
+      const user = userEvent.setup();
+      renderWithToken();
+
+      await user.type(await screen.findByLabelText(/full name/i), "John Doe");
+      await user.type(screen.getByLabelText(/password/i), "password123");
+      await user.click(screen.getByRole("button", { name: /register/i }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(/invalid or has expired/i);
+      expect(window.location.href).toBe("");
+    });
+
     it("shows invite required message when no token provided", () => {
       render(<RegistrationForm />);
       expect(screen.getByRole("alert")).toBeInTheDocument();
@@ -235,7 +249,7 @@ describe("RegistrationForm", () => {
   describe("edge cases", () => {
     it("disables submit button while submitting", async () => {
       mockSignUp.mockImplementation(
-        () => new Promise((resolve) => setTimeout(resolve, 1000))
+        () => new Promise(() => {})
       );
       const user = userEvent.setup();
       renderWithToken();

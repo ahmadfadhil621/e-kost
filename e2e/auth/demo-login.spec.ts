@@ -17,6 +17,7 @@
 
 import { test, expect } from "@playwright/test";
 import { stableFill } from "../helpers/forms";
+import { signUpWithInvite } from "../helpers/sign-up";
 
 test.describe("demo login", () => {
   test.describe("good cases", () => {
@@ -181,7 +182,7 @@ test.describe("demo login", () => {
 
     test("demo banner is not visible after logging in as a non-demo user", async ({
       page,
-      request,
+      baseURL,
     }) => {
       test.setTimeout(60000);
 
@@ -189,9 +190,7 @@ test.describe("demo login", () => {
       const uniqueEmail = `demo-edge-${Date.now()}@test.com`;
       const password = "TestPass123!";
 
-      await request.post("/api/auth/sign-up/email", {
-        data: { name: "Non-Demo User", email: uniqueEmail, password },
-      });
+      await signUpWithInvite(baseURL, { name: "Non-Demo User", email: uniqueEmail, password });
 
       // Log in as the non-demo user via the regular form
       await page.goto("/login");

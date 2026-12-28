@@ -296,7 +296,7 @@ describe("LoginForm", () => {
   describe("edge cases", () => {
     it("disables submit button while submitting", async () => {
       mockSignIn.mockImplementation(
-        () => new Promise((resolve) => setTimeout(resolve, 1000))
+        () => new Promise(() => {})
       );
       const user = userEvent.setup();
       render(<LoginForm />);
