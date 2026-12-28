@@ -6,27 +6,30 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
-## 2026-12-28: #137 applied, #141 CI failing
+## 2026-12-28: #137 applied, #141 CI fix pushed
 
-**Status:** the #137 database change is live. Its script and README note are on `chore/supabase-rls-137`, no PR yet. #141 (PR #152) is not ready to merge.
+**Status:** the #137 database change is live. Its script and README note are in PR #153. A fix for the CI failure on #141 (PR #152) is pushed; both PRs wait for CI and merge.
 
 ### Done
 
 - Added `scripts/enable-rls.sql`, tested it on a throwaway local Postgres, and the owner ran it in Supabase.
 - Verified afterwards: all 17 tables are covered, and the live site can still query the database. Logged-in pages were not tested.
 - README checklist item ticked, with a note to run the script again for new tables.
+- PR #152: `src/test/setup.ts` now cleans the session store before jsdom goes away. No assertions changed. `nanostores` is a dev dependency for this.
+- The login and registration form tests had a similar leftover one-second timer, now removed.
 
 ### Findings
 
 - CI on PR #152 failed twice in the Vitest job with `target.removeEventListener is not a function`. All tests that ran passed (1,568), but E2E was skipped both times.
 - The error comes from Better Auth's session store, which cleans up about a second after unmount. If the test file has finished, jsdom is already gone. It was reported in a different page test each time (rooms, then tenants).
-- Why it fails on this branch and not in recent `main` runs is not known. It has not been reproduced locally.
+- It is a race, so it can hit any branch. Four page tests use the real session hook. Reproduced locally by delaying the end of jsdom teardown by 1.5 seconds: 6 errors before the fix, none after.
+- The 10,000-row export test can pass the 5-second limit when the machine is overloaded. It passes on its own.
 
 ### Next
 
 1. Open a property on the live site while logged in and check that rooms and tenants load
-2. Open and merge the PR for #137, then close the issue
-3. PR #152: reproduce the error, fix it in `src/test/setup.ts` without changing assertions, then get E2E to run. Expect a small conflict in this file
+2. Merge PR #153, which closes #137
+3. PR #152: check that CI passes, including E2E, which has not run on it before. Merge it, then register once on the live site with a real invite. Expect a small conflict in this file
 4. Decide on #143 before pilot users join
 
 ---
