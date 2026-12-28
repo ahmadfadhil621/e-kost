@@ -8,7 +8,7 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ## 2026-12-28: #141 invites checked during sign-up
 
-**Status:** implemented and tested locally. Not merged yet.
+**Status:** PR #152 open, waiting for CI and merge. Not live yet.
 
 ### Done
 
@@ -24,7 +24,7 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ### Next
 
-1. Merge #141 after CI passes, then register once on the live site with a real invite
+1. Merge #152 after CI passes, then register once on the live site with a real invite
 2. User: #137 (Supabase), #139 (Vercel), #140 (Supabase plan and backups)
 3. Decide whether #143 comes before the first pilot users
 4. Run `npm install` locally to pick up the new `esbuild` and `tsx`
