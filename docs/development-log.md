@@ -6,6 +6,67 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-27: #138 merged and live
+
+**Status:** PR #151 merged into `main` (`b1b9671`) and deployed to production. #138 is done.
+
+### Done
+
+- CI on the PR passed: lint, Vitest and E2E (555 passed, 6 skipped).
+- Finished the test account review.
+
+### Next
+
+1. Click the demo login button once on the live site; it was not tested, because it resets the demo data
+2. Before running E2E locally, add `DEMO_PASSWORD`, `E2E_DEV_EMAIL` and `E2E_DEV_PASSWORD` to `.env`, and the dev email to `DEV_EMAILS`
+3. Review #150
+4. #141
+
+---
+
+## 2026-12-27: #138 E2E dev user setup
+
+**Status:** PR #151 is open from branch `chore/e2e-dev-user-setup-138`. The CI result was not in yet when this was written.
+
+### Done
+
+- The dev user setup reuses the existing property and creates one only if there is none. Two consecutive runs left exactly one.
+- The setup and `scripts/seed-demo.ts` read account passwords from the environment and stop with a clear message if one is missing. The variables are listed in `.env.example`.
+- `ci.yml` generates the account passwords on each run (approved).
+- Removed an unused test account.
+- Lint and Vitest pass (1,544 passed, 1 skipped). The setup and the 8 currency specs pass against a temporary in-memory database. The full E2E suite runs in CI.
+
+### Next
+
+1. Check CI on #151, then merge
+2. Finish the test account review; it needs access to the Vercel project
+3. #141
+
+---
+
+## 2026-12-27: #136 merged and live
+
+**Status:** PR #149 merged into `main` (`80b4d5c`) and deployed to production. #136 is closed.
+
+### Done
+
+- CI on the PR passed: lint, Vitest (1,536 passed, 1 skipped) and E2E (555 passed, 6 skipped).
+- Checked the live site: the login and register pages load, signed-out visitors are sent to login, and a sign-in with a made-up account is rejected normally. A real sign-in was not tested.
+- Turned on Dependabot alerts and security fixes. The monthly health check workflow is active.
+
+### Findings
+
+- Dependabot reports three open alerts: `unzipper` (high), `uuid` (moderate) and `esbuild` (low). All three are already accepted in `security-decisions.md`.
+- Dependabot opened #150 to update `esbuild` and `tsx`. If it is merged, remove the `esbuild` entry from `security-decisions.md`.
+
+### Next
+
+1. Sign in once on the live site with a real account
+2. Review #150
+3. #138 and #141
+
+---
+
 ## 2026-12-27: #136 step 4, `mysql2` override
 
 **Status:** checked locally, committed and pushed on branch `chore/dependency-upgrade-136`. The PR is not open yet; E2E runs in CI once it is.
