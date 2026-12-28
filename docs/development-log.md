@@ -6,6 +6,33 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-28: #150 merged and live
+
+**Status:** Dependabot PR #150 merged into `main` (`e0dc421`) and deployed to production.
+
+### Done
+
+- Updated `esbuild` to 0.28.2 and `tsx` to match. CI passed on the branch after it was brought up to date with `main`.
+- `npm audit` no longer reports `esbuild`, so its entry is removed from `security-decisions.md`.
+
+### Findings
+
+- `npm audit` still reports `unzipper` and `uuid`, both through `exceljs` and both already accepted in `security-decisions.md`.
+- Dependabot's own update runs for `uuid` can fail; the last one before the merge did. The cause was not confirmed.
+- #143 got an outside comment with two useful points, checked against the code:
+  - Seven API routes use a bare `catch {` and return a 500, and most other catches also return a 500 without logging. A shared helper that logs the error and returns the 500 would cover all of them. Report only 500s, not 400s or 403s.
+  - An uptime check that runs a real database query can also serve as the keep-alive in #140. It does not replace backups.
+- The comment also promotes the author's own error tracker. No tracker has been chosen.
+
+### Next
+
+1. Click the demo login button once on the live site
+2. Run `npm install` locally to pick up the new `esbuild` and `tsx`
+3. #141
+4. Consider doing #143 before pilot users join, although it is marked medium
+
+---
+
 ## 2026-12-27: #138 merged and live
 
 **Status:** PR #151 merged into `main` (`b1b9671`) and deployed to production. #138 is done.

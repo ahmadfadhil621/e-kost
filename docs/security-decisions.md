@@ -74,17 +74,3 @@ The blocker chain: `eslint-config-next` bundles `eslint-plugin-react@^7.37.x` â†
 **Rationale:** The flaw affects v3, v5 and v6 IDs when a buffer is passed in. `exceljs` only calls v4, without a buffer.
 
 **Revisit when:** `exceljs` ships a release with a patched `uuid`.
-
----
-
-## esbuild file read on Windows (GHSA-g7r4-m6w7-qqqr)
-
-**Severity:** Low  
-**Affected path:** `node_modules/esbuild` 0.27.4, required by `tsx`  
-**Reviewed:** 2026-12-27 (issue #136)
-
-**Decision:** Accept for now.
-
-**Rationale:** The flaw needs esbuild's development server running on Windows. This project uses esbuild only through `tsx`, to run local scripts, and never starts that server.
-
-**Revisit when:** `tsx` allows a patched `esbuild`.
