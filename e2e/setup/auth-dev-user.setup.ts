@@ -2,6 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { test as setup, expect } from "@playwright/test";
 import { ensureDevProperty, requireEnv } from "../helpers/dev-user";
+import { ensureSignedUp } from "../helpers/sign-up";
 
 const authDevFile = "e2e/.auth/dev-user.json";
 const propertyIdFile = "e2e/.auth/dev-property-id.json";
@@ -14,16 +15,8 @@ setup("create dev user with property", async ({ page, baseURL }) => {
   const email = requireEnv("E2E_DEV_EMAIL");
   const password = requireEnv("E2E_DEV_PASSWORD");
 
-  // Try sign-up — may already exist from a previous run (not deleted by teardown since not @test.com)
-  const signUpRes = await page.request.post(`${base}/api/auth/sign-up/email`, {
-    headers: { origin: base },
-    data: { name: DEV_E2E_NAME, email, password },
-  });
-
-  // 422 = already exists; anything else unexpected is an error
-  if (!signUpRes.ok() && signUpRes.status() !== 422) {
-    throw new Error(`Dev user sign-up failed: ${signUpRes.status()} ${await signUpRes.text()}`);
-  }
+  // May already exist from a previous run (not deleted by teardown since not @test.com)
+  await ensureSignedUp(base, { name: DEV_E2E_NAME, email, password });
 
   const signInRes = await page.request.post(`${base}/api/auth/sign-in/email`, {
     headers: { origin: base },

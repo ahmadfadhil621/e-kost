@@ -1,10 +1,20 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { inviteService } from "./invite-service-instance";
+import { createInviteSignUpGate } from "./invite-sign-up-gate";
 import { prisma } from "./prisma";
 
+export const inviteSignUpGate = createInviteSignUpGate(inviteService);
+
 export const auth = betterAuth({
-  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+    // Sign-up writes user, account and session; a failure must not leave a partial account.
+    transaction: true,
+  }),
   emailAndPassword: { enabled: true },
+  hooks: inviteSignUpGate.hooks,
+  databaseHooks: inviteSignUpGate.databaseHooks,
   user: {
     additionalFields: {
       timezone: {

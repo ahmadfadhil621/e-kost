@@ -6,6 +6,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { test, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { signUpWithInvite } from "../helpers/sign-up";
 
 test.use({ storageState: "e2e/.auth/user-with-property.json" });
 
@@ -23,15 +24,7 @@ async function registerAndInviteStaff(
   staffPassword: string,
   staffName: string
 ): Promise<void> {
-  // Register staff via API (bypasses invite-only UI gate)
-  const signUpRes = await fetch(`${baseURL}/api/auth/sign-up/email`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", origin: baseURL },
-    body: JSON.stringify({ name: staffName, email: staffEmail, password: staffPassword }),
-  });
-  if (!signUpRes.ok) {
-    throw new Error(`Staff registration failed: ${signUpRes.status} ${await signUpRes.text()}`);
-  }
+  await signUpWithInvite(baseURL, { name: staffName, email: staffEmail, password: staffPassword });
 
   // Invite staff via settings page (StaffSection is on settings page since #104)
   await page.goto(`/properties/${propertyId}/settings`);

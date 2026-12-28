@@ -10,10 +10,14 @@
 // REQ 7.5 -> test('user can register with exactly 8-character password')
 // invite-reg REQ 1 -> test('user without token sees invite required error')
 // invite-reg REQ 1 -> test('user with invalid token sees error')
+// invite-reg REQ 6.1 -> test('server rejects a sign-up request without an invite')
+// invite-reg REQ 6.2 -> test('server rejects an invite issued for another email')
+// invite-reg REQ 6.3 -> test('invite cannot be used again after registering')
 
 import { test, expect } from "@playwright/test";
 import type { Page, APIRequestContext } from "@playwright/test";
 import { stableFill } from "../helpers/forms";
+import { postSignUp, seedInvite } from "../helpers/sign-up";
 
 /** Waits for either redirect to / or form error; throws with error message if error appears first (fail-fast). */
 async function waitForRegistrationOutcome(
@@ -142,6 +146,26 @@ test.describe("register", () => {
       ).toBeVisible();
     });
 
+    test("server rejects a sign-up request without an invite", async ({ baseURL }) => {
+      const email = `no-invite-${Date.now()}@test.com`;
+      const res = await postSignUp(baseURL!, { name: "No Invite", email, password: "SecurePass123!" });
+
+      expect(res.status).toBe(403);
+      expect(((await res.json()) as { code: string }).code).toBe("INVITE_REQUIRED");
+    });
+
+    test("server rejects an invite issued for another email", async ({ baseURL }) => {
+      const res = await postSignUp(baseURL!, {
+        name: "Wrong Email",
+        email: `wrong-email-${Date.now()}@test.com`,
+        password: "SecurePass123!",
+        inviteToken: sharedToken,
+      });
+
+      expect(res.status).toBe(403);
+      expect(((await res.json()) as { code: string }).code).toBe("INVITE_INVALID");
+    });
+
     test("user sees validation error for short password", async ({ page }) => {
       await page.goto(`/register?token=${sharedToken}`);
 
@@ -171,6 +195,21 @@ test.describe("register", () => {
   });
 
   test.describe("edge cases", () => {
+    test("invite cannot be used again after registering", async ({ page, baseURL }) => {
+      const user = {
+        name: "Used Invite User",
+        email: `used-invite-${Date.now()}@test.com`,
+        password: "SecurePass123!",
+      };
+      const inviteToken = await seedInvite(user.email);
+      expect((await postSignUp(baseURL!, { ...user, inviteToken })).status).toBe(200);
+
+      await page.goto(`/register?token=${inviteToken}`);
+
+      await expect(page.getByText(/invalid or has expired/i)).toBeVisible();
+      await expect(page.getByLabel(/password/i)).toBeHidden();
+    });
+
     test("user can register with exactly 8-character password", async ({
       page,
     }) => {

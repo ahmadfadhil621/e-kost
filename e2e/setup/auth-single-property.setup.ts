@@ -1,4 +1,5 @@
 import { test as setup, expect } from "@playwright/test";
+import { signUpWithInvite } from "../helpers/sign-up";
 
 const authSinglePropertyFile = "e2e/.auth/user-single-property-no-active.json";
 
@@ -13,11 +14,7 @@ setup("create fresh user with single property", async ({ page, baseURL }) => {
   const base = baseURL ?? "http://localhost:3000";
   const email = `e2e-single-prop-${Date.now()}@test.com`;
 
-  const signUpRes = await page.request.post(`${base}/api/auth/sign-up/email`, {
-    headers: { origin: base },
-    data: { name: "E2E Single Property User", email, password: "TestPass123!" },
-  });
-  expect(signUpRes.ok(), `Sign-up failed: ${await signUpRes.text()}`).toBe(true);
+  await signUpWithInvite(base, { name: "E2E Single Property User", email, password: "TestPass123!" });
 
   const signInRes = await page.request.post(`${base}/api/auth/sign-in/email`, {
     headers: { origin: base },

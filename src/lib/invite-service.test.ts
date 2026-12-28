@@ -6,7 +6,10 @@
 // REQ 2.1 -> it('creates invite with correct fields')
 // REQ 2.2 -> it('sets expiresAt based on expiresInDays')
 // REQ 2.3 -> it('generates a UUID token')
-// REQ 3.1 -> it('redeemToken marks token as used and returns invite')
+// REQ 3.1 -> it('marks token as used and returns invite')
+// REQ 3.2 -> it('throws InviteEmailMismatchError when the email is not the invited one')
+// REQ 3.3 -> it('throws InviteAlreadyUsedError when another sign-up claimed the invite first')
+// REQ 3.4 -> it('makes a claimed invite usable again')
 // REQ 4.1 -> it('listInvites returns all invites for creator')
 // REQ 5.1 -> it('revokeInvite deletes invite when owner matches')
 // REQ 5.2 -> it('throws ForbiddenError when invite belongs to different owner')
@@ -20,6 +23,7 @@ import {
   InviteNotFoundError,
   InviteExpiredError,
   InviteAlreadyUsedError,
+  InviteEmailMismatchError,
   ForbiddenError,
 } from "./invite-service";
 import type { IInviteRepository } from "@/domain/interfaces/invite-repository";
@@ -31,6 +35,7 @@ function createMockRepo(overrides: Partial<IInviteRepository> = {}): IInviteRepo
     findByToken: vi.fn(),
     findByCreator: vi.fn(),
     markAsUsed: vi.fn(),
+    markAsUnused: vi.fn(),
     delete: vi.fn(),
     ...overrides,
   };
@@ -202,10 +207,10 @@ describe("InviteService", () => {
         const invite = createInviteToken();
         const repo = createMockRepo({
           findByToken: vi.fn().mockResolvedValue(invite),
-          markAsUsed: vi.fn().mockResolvedValue(undefined),
+          markAsUsed: vi.fn().mockResolvedValue(true),
         });
         const service = new InviteService(repo);
-        const result = await service.redeemToken(invite.token);
+        const result = await service.redeemToken(invite.token, invite.email);
         expect(repo.markAsUsed).toHaveBeenCalledWith(invite.id);
         expect(result).toEqual(invite);
       });
@@ -215,7 +220,7 @@ describe("InviteService", () => {
       it("throws InviteNotFoundError for unknown token", async () => {
         const repo = createMockRepo({ findByToken: vi.fn().mockResolvedValue(null) });
         const service = new InviteService(repo);
-        await expect(service.redeemToken("nonexistent")).rejects.toThrow(InviteNotFoundError);
+        await expect(service.redeemToken("nonexistent", "invited@example.com")).rejects.toThrow(InviteNotFoundError);
         expect(repo.markAsUsed).not.toHaveBeenCalled();
       });
 
@@ -223,8 +228,59 @@ describe("InviteService", () => {
         const used = createInviteToken({ usedAt: new Date() });
         const repo = createMockRepo({ findByToken: vi.fn().mockResolvedValue(used) });
         const service = new InviteService(repo);
-        await expect(service.redeemToken(used.token)).rejects.toThrow(InviteAlreadyUsedError);
+        await expect(service.redeemToken(used.token, used.email)).rejects.toThrow(InviteAlreadyUsedError);
         expect(repo.markAsUsed).not.toHaveBeenCalled();
+      });
+
+      it("throws InviteExpiredError for an expired token", async () => {
+        const expired = createInviteToken({ expiresAt: new Date(Date.now() - 1000) });
+        const repo = createMockRepo({ findByToken: vi.fn().mockResolvedValue(expired) });
+        const service = new InviteService(repo);
+        await expect(service.redeemToken(expired.token, expired.email)).rejects.toThrow(InviteExpiredError);
+        expect(repo.markAsUsed).not.toHaveBeenCalled();
+      });
+
+      it("throws InviteEmailMismatchError when the email is not the invited one", async () => {
+        const invite = createInviteToken({ email: "invited@example.com" });
+        const repo = createMockRepo({ findByToken: vi.fn().mockResolvedValue(invite) });
+        const service = new InviteService(repo);
+        await expect(service.redeemToken(invite.token, "other@example.com")).rejects.toThrow(
+          InviteEmailMismatchError
+        );
+        expect(repo.markAsUsed).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("edge cases", () => {
+      it("throws InviteAlreadyUsedError when another sign-up claimed the invite first", async () => {
+        const invite = createInviteToken();
+        const repo = createMockRepo({
+          findByToken: vi.fn().mockResolvedValue(invite),
+          markAsUsed: vi.fn().mockResolvedValue(false),
+        });
+        const service = new InviteService(repo);
+        await expect(service.redeemToken(invite.token, invite.email)).rejects.toThrow(InviteAlreadyUsedError);
+      });
+
+      it("ignores case when comparing the email", async () => {
+        const invite = createInviteToken({ email: "Invited@Example.com" });
+        const repo = createMockRepo({
+          findByToken: vi.fn().mockResolvedValue(invite),
+          markAsUsed: vi.fn().mockResolvedValue(true),
+        });
+        const service = new InviteService(repo);
+        await expect(service.redeemToken(invite.token, "invited@example.com")).resolves.toEqual(invite);
+      });
+    });
+  });
+
+  describe("releaseInvite", () => {
+    describe("good cases", () => {
+      it("makes a claimed invite usable again", async () => {
+        const repo = createMockRepo({ markAsUnused: vi.fn().mockResolvedValue(undefined) });
+        const service = new InviteService(repo);
+        await service.releaseInvite("invite-id");
+        expect(repo.markAsUnused).toHaveBeenCalledWith("invite-id");
       });
     });
   });

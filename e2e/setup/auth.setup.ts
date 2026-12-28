@@ -1,5 +1,6 @@
 import { test as setup, expect, type Page } from "@playwright/test";
 import { requireEnv } from "../helpers/dev-user";
+import { ensureSignedUp, signUpWithInvite } from "../helpers/sign-up";
 
 const authFile = "e2e/.auth/user.json";
 const authLogoutFile = "e2e/.auth/user-logout.json";
@@ -19,19 +20,7 @@ async function createAndAuthUser(
   email: string,
   password: string
 ): Promise<void> {
-  // Create user via Better Auth API — no invite token required at the API level.
-  // The invite gate is UI-only (/register page). E2E setup bypasses it here
-  // to avoid a chicken-and-egg problem (no owner → can't create invite → can't register).
-  const signUpRes = await page.request.post(`${baseURL}/api/auth/sign-up/email`, {
-    headers: { origin: baseURL },
-    data: { name, email, password },
-  });
-
-  const signUpOk = signUpRes.ok();
-  if (!signUpOk) {
-    const body = await signUpRes.text();
-    throw new Error(`Sign-up failed for ${email}: ${signUpRes.status()} ${body}`);
-  }
+  await signUpWithInvite(baseURL, { name, email, password });
 
   // Sign in to get a session cookie on this page context
   const signInRes = await page.request.post(`${baseURL}/api/auth/sign-in/email`, {
@@ -56,20 +45,7 @@ setup("authenticate", async ({ page, browser, baseURL }) => {
 
   // ── Step 2: Create demo user (needed for demo-login E2E tests) ───────────
   const demoPassword = requireEnv("DEMO_PASSWORD");
-  const demoCtx = await browser.newContext();
-  const demoPage = await demoCtx.newPage();
-  try {
-    const demoRes = await demoPage.request.post(`${base}/api/auth/sign-up/email`, {
-      headers: { origin: base },
-      data: { name: "Demo User", email: "demo@ekost.app", password: demoPassword },
-    });
-    // Ignore 422 — demo user may already exist in the test DB
-    if (!demoRes.ok() && demoRes.status() !== 422) {
-      console.warn(`Demo user creation returned ${demoRes.status()} — continuing`);
-    }
-  } finally {
-    await demoCtx.close();
-  }
+  await ensureSignedUp(base, { name: "Demo User", email: "demo@ekost.app", password: demoPassword });
 
   // ── Step 3: Create dedicated logout user ─────────────────────────────────
   // A separate user means logout tests don't invalidate the main E2E session.

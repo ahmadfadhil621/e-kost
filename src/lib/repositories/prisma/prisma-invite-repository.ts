@@ -57,10 +57,19 @@ export class PrismaInviteRepository implements IInviteRepository {
     return rows.map(toInviteToken);
   }
 
-  async markAsUsed(id: string): Promise<void> {
-    await prisma.inviteToken.update({
+  async markAsUsed(id: string): Promise<boolean> {
+    const now = new Date();
+    const { count } = await prisma.inviteToken.updateMany({
+      where: { id, usedAt: null, expiresAt: { gte: now } },
+      data: { usedAt: now },
+    });
+    return count === 1;
+  }
+
+  async markAsUnused(id: string): Promise<void> {
+    await prisma.inviteToken.updateMany({
       where: { id },
-      data: { usedAt: new Date() },
+      data: { usedAt: null },
     });
   }
 

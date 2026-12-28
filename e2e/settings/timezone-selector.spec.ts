@@ -4,6 +4,7 @@
 
 import { test, expect } from "@playwright/test";
 import { stableFill } from "../helpers/forms";
+import { signUpWithInvite } from "../helpers/sign-up";
 
 // ── Auto-detect tests (fresh user with null timezone) ────────────────────────
 // These tests create their own user to guarantee timezone starts as null.
@@ -16,22 +17,14 @@ test.describe("timezone auto-detect", () => {
 
   let autoDetectEmail: string;
 
-  test.beforeAll(async ({ request, baseURL }) => {
+  test.beforeAll(async ({ baseURL }) => {
     autoDetectEmail = `tz-autodetect-${Date.now()}@test.com`;
-    const origin = baseURL ?? "http://localhost:3000";
 
-    const res = await request.post("/api/auth/sign-up/email", {
-      headers: { origin },
-      data: {
-        name: "TZ AutoDetect User",
-        email: autoDetectEmail,
-        password: AUTO_DETECT_PASSWORD,
-      },
+    await signUpWithInvite(baseURL, {
+      name: "TZ AutoDetect User",
+      email: autoDetectEmail,
+      password: AUTO_DETECT_PASSWORD,
     });
-
-    if (!res.ok()) {
-      throw new Error(`Failed to create auto-detect test user: ${await res.text()}`);
-    }
   });
 
   async function loginAs(page: Parameters<typeof stableFill>[0], email: string) {

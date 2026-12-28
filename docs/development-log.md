@@ -6,6 +6,31 @@ This repo is public: do not include credentials, personal data, or details of un
 
 ---
 
+## 2026-12-28: #141 invites checked during sign-up
+
+**Status:** implemented and tested locally. Not merged yet.
+
+### Done
+
+- The sign-up request now carries the invite. The server checks it, creates the account and marks the invite as used in one flow. The separate redeem endpoint is gone.
+- An invite works once, and only for the invited email. If sign-up fails, no partial account remains and the invite can be used again.
+- E2E accounts now register with real invites, written to the test database by `e2e/helpers/sign-up.ts`.
+- The user logged in on the live site with the demo user: it works.
+
+### Decisions
+
+- No separate staff invite for now. Staff register with a normal invite, and the owner then adds them to a property by email.
+- Local E2E ran against a throwaway Postgres instead of the database in `.env`.
+
+### Next
+
+1. Merge #141 after CI passes, then register once on the live site with a real invite
+2. User: #137 (Supabase), #139 (Vercel), #140 (Supabase plan and backups)
+3. Decide whether #143 comes before the first pilot users
+4. Run `npm install` locally to pick up the new `esbuild` and `tsx`
+
+---
+
 ## 2026-12-28: #150 merged and live
 
 **Status:** Dependabot PR #150 merged into `main` (`e0dc421`) and deployed to production.

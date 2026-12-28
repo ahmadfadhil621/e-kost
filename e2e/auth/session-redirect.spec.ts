@@ -7,21 +7,20 @@
 
 import { test, expect } from "@playwright/test";
 import { stableFill } from "../helpers/forms";
+import { signUpWithInvite } from "../helpers/sign-up";
 
 const REDIRECT_TEST_USER_NAME = "Session Redirect Test User";
 const REDIRECT_TEST_USER_PASSWORD = "RedirectPass123!";
 
 let redirectTestUserEmail: string;
 
-test.beforeAll(async ({ request }) => {
+test.beforeAll(async ({ baseURL }) => {
   redirectTestUserEmail = `session-redirect-${Date.now()}@test.com`;
 
-  await request.post("/api/auth/sign-up/email", {
-    data: {
-      name: REDIRECT_TEST_USER_NAME,
-      email: redirectTestUserEmail,
-      password: REDIRECT_TEST_USER_PASSWORD,
-    },
+  await signUpWithInvite(baseURL, {
+    name: REDIRECT_TEST_USER_NAME,
+    email: redirectTestUserEmail,
+    password: REDIRECT_TEST_USER_PASSWORD,
   });
 });
 
